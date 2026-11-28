@@ -40,7 +40,7 @@ until a measured replacement is validated.
 | Packed artifact | Archive contains `dist` plus package metadata and README. | Automated smoke coverage |
 | Peer dependencies | React and ReactDOM use `^19.0.0`; no component runtime dependency is bundled. | Healthy |
 | SSR | Source inspection found no browser-global or client-only package runtime. | Verified in packed Next.js App Router fixture |
-| Next.js | `fixtures/next-app` pins Next.js 16.4.0 with React 19.2.8, installs the packed tarball, builds production output, and smokes hydration. | Automated |
+| Next.js | `fixtures/next-app` pins Next.js 16.4.6 with React 19.2.8, installs the packed tarball, builds production output, and smokes hydration. | Automated |
 | CSS | A single opt-in `styles.css` export exists; component CSS is emitted as side-effectful files. | Healthy |
 | CSS duplication | Similar visual-shell patterns are intentionally private and component-specific where semantics differ. | P2 review, no refactor |
 
@@ -50,6 +50,9 @@ renders ordinary primitives from a Server Component, and hydrates controlled
 consumer state only inside a Client Component. It asserts that the installed
 tarball has no `src/` directory and that browser chunks do not contain MCU.
 Fixture dependencies and lockfile remain isolated from the published package.
+Each run installs the locked third-party graph in a fresh temporary consumer,
+then extracts and byte-verifies the newly packed artifact separately. This
+avoids freezing the integrity hash of a mutable local tarball at a fixed path.
 
 ## Performance and artifact findings
 
@@ -87,7 +90,7 @@ None found in source/build inspection.
 
 ### Resolved P1
 
-- `fixtures/next-app` validates the packed tarball with a real Next.js 16.4.0
+- `fixtures/next-app` validates the packed tarball with a real Next.js 16.4.6
   App Router production build, declaration checking, server rendering, CSS
   export resolution, MCU client-chunk isolation, and controlled browser smoke.
 - GitHub Actions runs frozen installation, typecheck, library build, unit and

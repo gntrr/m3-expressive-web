@@ -1,14 +1,13 @@
-import { spawn } from 'node:child_process';
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
-const fixtureRoot = join(repositoryRoot, 'fixtures', 'next-app');
-const artifactDirectory = join(fixtureRoot, '.artifacts');
-const tarballPath = join(artifactDirectory, 'm3-expressive-web.tgz');
-const packageDirectory = join(fixtureRoot, 'node_modules', 'm3-expressive-web');
+const fixtureTemplate = join(repositoryRoot, 'fixtures', 'next-app');
+const artifactDirectory = join(fixtureTemplate, '.artifacts');
+let fixtureRoot;
 const serverUrl = 'http://127.0.0.1:3105';
 
 function assert(condition, message) {
@@ -33,6 +32,33 @@ async function filesRecursively(directory) {
     return entry.isDirectory() ? filesRecursively(path) : [path];
   }));
   return nested.flat();
+}
+
+function digest(path) {
+  return createHash('sha512').update(readFileSync(path)).digest('hex');
+}
+
+async function verifyInstalledArtifact(extractedPackage, installedPackage) {
+  const expectedFiles = await filesRecursively(extractedPackage);
+  const installedFiles = await filesRecursively(installedPackage);
+  const expectedPaths = expectedFiles.map((file) => relative(extractedPackage, file)).sort();
+  const installedPaths = installedFiles.map((file) => relative(installedPackage, file)).sort();
+  assert(JSON.stringify(expectedPaths) === JSON.stringify(installedPaths), 'Installed package file list differs from the current tarball.');
+  for (const path of expectedPaths) {
+    assert(digest(join(extractedPackage, path)) === digest(join(installedPackage, path)), `Installed package differs from the current tarball: ${path}`);
+  }
+  const manifest = JSON.parse(readFileSync(join(installedPackage, 'package.json'), 'utf8'));
+  const libraryManifest = JSON.parse(readFileSync(join(repositoryRoot, 'package.json'), 'utf8'));
+  assert(manifest.name === libraryManifest.name && manifest.version === libraryManifest.version, 'Packed package name/version differs from the library.');
+  const fixtureManifest = JSON.parse(readFileSync(join(fixtureRoot, 'package.json'), 'utf8'));
+  for (const [name, version] of Object.entries(manifest.dependencies ?? {})) {
+    assert(fixtureManifest.dependencies[name] === version, `Packed runtime dependency ${name}@${version} must be pinned in the fixture lockfile.`);
+  }
+  for (const [subpath, target] of Object.entries(manifest.exports)) {
+    for (const path of typeof target === 'string' ? [target] : [target.import, target.types]) {
+      if (path !== undefined) assert(existsSync(join(installedPackage, path)), `Packed export ${subpath} is missing ${path}.`);
+    }
+  }
 }
 
 async function waitForServer(child) {
@@ -102,11 +128,11 @@ async function runBrowserSmoke() {
     assert(await filter.getAttribute('aria-pressed') === 'true', 'FilterChip did not hydrate its controlled state.');
 
     const day = page.getByRole('radio', { name: 'Day' });
-    await day.check({ force: true });
+    await page.getByText('Day', { exact: true }).click();
     assert(await day.isChecked(), 'SingleSelectSegmentedButtonGroup did not update its selected value.');
 
     const orders = page.getByRole('checkbox', { name: 'Orders' });
-    await orders.check({ force: true });
+    await page.getByText('Orders', { exact: true }).click();
     assert(await orders.isChecked(), 'MultiSelectSegmentedButtonGroup did not update its selected value.');
 
     await page.getByRole('button', { name: 'Remove Mina Chen' }).click();
@@ -128,21 +154,47 @@ async function runBrowserSmoke() {
 }
 
 assert(existsSync(join(repositoryRoot, 'dist', 'index.js')), 'Build the library before testing the Next.js fixture.');
+assert(process.argv.length === 2 || (process.argv.length === 4 && process.argv[2] === '--test-artifact'), 'Usage: test-next-fixture.mjs [--test-artifact <tarball>]');
 mkdirSync(artifactDirectory, { recursive: true });
-rmSync(tarballPath, { force: true });
-console.log('==> Pack library artifact');
-run('bun', ['pm', 'pack', '--filename', tarballPath, '--quiet'], repositoryRoot);
-console.log('==> Install fixture from packed artifact');
-run('bun', ['install', '--frozen-lockfile'], fixtureRoot);
+const temporaryRoot = mkdtempSync(join(artifactDirectory, 'run-'));
+fixtureRoot = join(temporaryRoot, 'app');
+const extractedPackage = join(temporaryRoot, 'extracted');
+const packageDirectory = join(fixtureRoot, 'node_modules', 'm3-expressive-web');
+const tarballPath = process.argv[2] === '--test-artifact'
+  ? resolve(process.argv[3])
+  : join(temporaryRoot, 'm3-expressive-web.tgz');
 
-assert(existsSync(join(packageDirectory, 'dist', 'index.js')), 'The fixture did not install the packed library runtime.');
-assert(!existsSync(join(packageDirectory, 'src')), 'The fixture package unexpectedly contains source files.');
-assert(statSync(tarballPath).size > 0, 'The packed tarball is empty.');
+try {
+  mkdirSync(fixtureRoot);
+  for (const entry of ['app', 'package.json', 'bun.lock', 'next-env.d.ts', 'next.config.ts', 'tsconfig.json']) {
+    cpSync(join(fixtureTemplate, entry), join(fixtureRoot, entry), { recursive: true });
+  }
 
-console.log('==> Build Next.js fixture');
-run('bun', ['run', 'build'], fixtureRoot);
-console.log('==> Inspect client chunks for MCU isolation');
-await assertClientChunksExcludeMcu();
-console.log('==> Run production hydration smoke');
-await runBrowserSmoke();
-console.log('Next.js packed consumer build and hydration smoke check passed.');
+  if (process.argv[2] !== '--test-artifact') {
+    console.log('==> Pack library artifact');
+    run('bun', ['pm', 'pack', '--filename', tarballPath, '--quiet'], repositoryRoot);
+  } else {
+    console.log(`==> Test supplied artifact: ${tarballPath}`);
+  }
+  console.log(`Artifact SHA-512: ${digest(tarballPath)}`);
+
+  console.log('==> Install locked fixture dependencies');
+  run('bun', ['install', '--frozen-lockfile'], fixtureRoot);
+  console.log('==> Install and verify current packed artifact');
+  mkdirSync(extractedPackage);
+  run('tar', ['-xzf', tarballPath, '-C', extractedPackage, '--strip-components=1'], temporaryRoot);
+  assert(!existsSync(join(extractedPackage, 'src')), 'The fixture package unexpectedly contains source files.');
+  assert(existsSync(join(extractedPackage, 'dist', 'index.js')), 'The packed library runtime is missing.');
+  cpSync(extractedPackage, packageDirectory, { recursive: true, errorOnExist: true, force: false });
+  await verifyInstalledArtifact(extractedPackage, packageDirectory);
+
+  console.log('==> Build Next.js fixture');
+  run('bun', ['run', 'build'], fixtureRoot);
+  console.log('==> Inspect client chunks for MCU isolation');
+  await assertClientChunksExcludeMcu();
+  console.log('==> Run production hydration smoke');
+  await runBrowserSmoke();
+  console.log('Next.js packed consumer build and hydration smoke check passed.');
+} finally {
+  rmSync(temporaryRoot, { force: true, recursive: true });
+}
