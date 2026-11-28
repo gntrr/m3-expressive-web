@@ -9,4 +9,6 @@
 @import '../components/chip/suggestion-chip.css';
 @import '../components/fab/fab.css';
 @import '../components/icon-button/icon-button.css';
+@import '../components/radio/radio.css';
+@import '../components/switch/switch.css';
 @import '../components/segmented-button/single-select-segmented-button-group.css';

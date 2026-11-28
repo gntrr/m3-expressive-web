@@ -36,6 +36,16 @@
       "baselineBytes": 11248,
       "budgetBytes": 16384
     },
+    "radio": {
+      "files": ["dist/components/radio/Radio.js", "dist/components/radio/index.js"],
+      "baselineBytes": 1409,
+      "budgetBytes": 2048
+    },
+    "switch": {
+      "files": ["dist/components/switch/Switch.js", "dist/components/switch/index.js"],
+      "baselineBytes": 1345,
+      "budgetBytes": 2048
+    },
     "color-generator": {
       "files": ["dist/foundation/color/generator.js"],
       "baselineBytes": 199754,

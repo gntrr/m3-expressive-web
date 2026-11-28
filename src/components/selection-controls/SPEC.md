@@ -1,10 +1,75 @@
 # Selection Controls Specification
 
+### Switch implementation reconciliation
+
+At pinned revision `90b86d803a0ab75e5c4c320fd855a5d4f1bc6b04`, generated
+tokens 41.1.19 specify transient handle/icon colors, but public `SwitchColors`
+resolves enabled and checked only. The renderer therefore uses `outline` /
+`surfaceContainerHighest` for unchecked thumb/icon and `onPrimary` /
+`onPrimaryContainer` for checked thumb/icon in every enabled interaction.
+The selected icon token is explicitly outdated, but is still the public default;
+retaining it is provisional, not a claim that it is the latest design intent.
+
+AndroidX ripple inherits content color rather than defining a switch-specific
+state-layer token. This implementation chooses `onSurface` for both modes as a
+provisional web decision and uses the foundation state opacity variables.
+Every disabled part is composited separately against semantic `surface`, as in
+AndroidX, even when the actual consumer background differs. No wrapper opacity
+is used. Current CSS `color-mix(in srgb, ...)` is a translated rendering policy.
+
+The 52×32px track is centered in a real 60×40px input/layout box. Thumb centers
+are 16px from track start/end, so the 40px state layer occupies the box at each
+endpoint. Thumb widths are 16px off, 24px on or off with icon, 28px pressed;
+insets within the track are respectively 8px, 4px, and 2px. Logical start/end
+preserves the geometry in RTL. No invisible target expansion is applied; the
+parent or a native label should address the 48dp Material touch recommendation.
+
+The external 2px `secondary` focus ring is provisional. For seed `#6750A4`,
+tonalSpot, standard contrast, secondary versus surface is 6.05:1 light and
+11.30:1 dark; versus primary 1.00:1 / 1.01:1, surfaceContainerHighest 4.95:1 /
+8.92:1, outline 1.50:1 / 2.70:1, and onPrimary 6.06:1 / 6.09:1. The outer
+ring is separated from the track and thumb; those comparisons do not establish
+contrast on arbitrary consumer backgrounds. Forced colors use `CanvasText`,
+`GrayText`, and `Highlight`; no forced-color adjustment is disabled.
+
+Switch uses native checkbox checked/form behavior and a stable consumer label.
+`className` and `style` apply to the input. React state owns form reset.
+Next.js controlled usage belongs inside a consumer Client Component boundary,
+which is prerendered; the library renderer itself has no client directive.
+
+### Radio implementation reconciliation
+
+The pinned AndroidX public `RadioButtonColors` resolves the enabled icon from
+checked state, not transient interaction: unchecked is `onSurfaceVariant` and
+checked is `primary`. Generated transient icon tokens differ; following the
+public renderer is provisional. Android ripple color comes from content color,
+not necessarily the icon; this web implementation uses `onSurface` for both
+state layers as a web decision. Disabled ring and dot use `onSurface` at 0.38.
+
+The native input occupies a real 40 CSS-pixel layout box, with a 20px ring,
+2px stroke, 10px visible dot and 40px state layer. This translated target does
+not itself meet Material's 48dp touch recommendation; associated native labels
+or parent layout may enlarge it without overlapping neighbors. The external
+2px `onSurface` focus outline is provisional: for seed `#6750A4` tonalSpot at
+standard contrast, its contrast against light/dark surface is 12.09/15.40:1,
+against primary 1.99/1.36:1, and against onSurfaceVariant 1.99/1.83:1.
+Its separation from the indicator is important; arbitrary backgrounds need
+consumer verification. Forced colors use `Highlight` for focus, `CanvasText`
+for enabled geometry and `GrayText` for disabled geometry.
+
+`className` and `style` apply to the native input; the wrapper is private.
+The parent must synchronize controlled group members and handle form reset;
+native reset alone does not update React state. Motion remains immediate.
+React SSR can render the control, but a Next.js App Router Server Component
+cannot directly emit its event handler: controlled Radio must be rendered
+within a consumer Client Component boundary, which Next.js can prerender.
+
 ## Status and source hierarchy
 
-This record specifies three future web-native primitives: `Checkbox`, `Radio`,
-and `Switch`. It does not authorize React, CSS, a generic SelectionControl,
-RadioGroup, icons, animation, drag behavior, or a provider.
+This record specifies three web-native primitives: `Checkbox`, `Radio`, and
+`Switch`. Radio and Switch are implemented; Checkbox remains a future contract.
+It does not authorize a generic SelectionControl, RadioGroup, bundled icons,
+animation, drag behavior, or a provider.
 
 Classifications: **canonical** means directly specified by a pinned source or
 web standard; **translated** means source data expressed for CSS/HTML;

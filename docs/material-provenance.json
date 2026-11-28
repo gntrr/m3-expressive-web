@@ -90,6 +90,18 @@
       "status": "stable-with-provisional-focus-and-input-chip-web-translation"
     },
     {
+      "id": "radio",
+      "record": "src/components/selection-controls/SPEC.md",
+      "androidxRevision": "90b86d803a0ab75e5c4c320fd855a5d4f1bc6b04",
+      "status": "provisional-web-focus-and-state-layer-translation"
+    },
+    {
+      "id": "switch",
+      "record": "src/components/selection-controls/SPEC.md",
+      "androidxRevision": "90b86d803a0ab75e5c4c320fd855a5d4f1bc6b04",
+      "status": "provisional-web-focus-state-layer-and-selected-icon"
+    },
+    {
       "id": "segmented-button",
       "record": "src/components/segmented-button/SPEC.md",
       "androidxRevision": "c73a560c5c9ba4ed53a4f6dd5df36dfd16a837e7",

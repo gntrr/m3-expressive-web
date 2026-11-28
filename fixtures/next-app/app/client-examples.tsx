@@ -4,6 +4,8 @@ import { useRef, useState } from 'react';
 
 import { FilterChip, InputChip } from 'm3-expressive-web/components/chip';
 import { ToggleIconButton } from 'm3-expressive-web/components/icon-button';
+import { Radio } from 'm3-expressive-web/components/radio';
+import { Switch } from 'm3-expressive-web/components/switch';
 import {
   MultiSelectSegmentedButtonGroup,
   SingleSelectSegmentedButtonGroup,
@@ -47,9 +49,17 @@ export function ClientExamples() {
     'revenue',
   ]);
   const [showMina, setShowMina] = useState(true);
+  const [delivery, setDelivery] = useState('pickup');
+  const [notifications, setNotifications] = useState(false);
 
   return (
     <section aria-label="Client component integration checks">
+      <label><Switch name="notifications" checked={notifications} onCheckedChange={setNotifications} />Switch notifications</label>
+      <Radio aria-label="Server radio" checked={false} name="server-radio" value="server" onCheckedChange={() => {}} />
+      <form aria-label="Delivery form"><fieldset><legend>Delivery</legend>
+        <label><Radio checked={delivery === 'pickup'} name="delivery" value="pickup" onCheckedChange={() => setDelivery('pickup')} />Pickup</label>
+        <label><Radio checked={delivery === 'shipping'} name="delivery" value="shipping" onCheckedChange={() => setDelivery('shipping')} />Shipping</label>
+      </fieldset></form>
       <ToggleIconButton
         aria-label="Toggle favorite"
         onPressedChange={setPressed}

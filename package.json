@@ -47,6 +47,14 @@
       "types": "./dist/components/icon-button/index.d.ts",
       "import": "./dist/components/icon-button/index.js"
     },
+    "./components/radio": {
+      "types": "./dist/components/radio/index.d.ts",
+      "import": "./dist/components/radio/index.js"
+    },
+    "./components/switch": {
+      "types": "./dist/components/switch/index.d.ts",
+      "import": "./dist/components/switch/index.js"
+    },
     "./components/segmented-button": {
       "types": "./dist/components/segmented-button/index.d.ts",
       "import": "./dist/components/segmented-button/index.js"

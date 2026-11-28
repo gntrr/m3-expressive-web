@@ -23,6 +23,8 @@ incomplete for the web. It is usable, but may change after source review.
 - `IconButton` square geometry and several Expressive motion targets are
   explicitly provisional. No CSS spring approximation is implied.
 - Adaptive-layout CSS policy is a web translation, not a component mandate.
+- Radio's focus ring and state-layer color are provisional web translations.
+- Switch's focus ring, state-layer color and outdated selected icon token are provisional.
 
 ## Experimental and intentionally absent
 

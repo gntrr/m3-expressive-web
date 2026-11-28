@@ -1,0 +1,90 @@
+.md-switch {
+  position: relative;
+  display: inline-block;
+  inline-size: 60px;
+  block-size: 40px;
+  flex: none;
+  vertical-align: middle;
+}
+.md-switch__input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.md-switch__visual {
+  --switch-thumb-size: 16px;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.md-switch__track {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-start: 4px;
+  box-sizing: border-box;
+  inline-size: 52px;
+  block-size: 32px;
+  border: 2px solid var(--md-sys-color-outline);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-highest);
+}
+.md-switch__layer {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--md-sys-shape-corner-full);
+}
+.md-switch__layer::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--md-sys-color-on-surface);
+  content: '';
+  opacity: 0;
+}
+.md-switch__thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: var(--switch-thumb-size);
+  block-size: var(--switch-thumb-size);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-outline);
+  color: var(--md-sys-color-surface-container-highest);
+}
+.md-switch__icon { display: grid; place-items: center; inline-size: 16px; block-size: 16px; }
+.md-switch__icon > * { inline-size: 100%; block-size: 100%; }
+.md-switch__visual[data-has-icon='true'], .md-switch__input:checked + .md-switch__visual { --switch-thumb-size: 24px; }
+.md-switch__input:checked + .md-switch__visual .md-switch__track { background: var(--md-sys-color-primary); border-color: transparent; }
+.md-switch__input:checked + .md-switch__visual .md-switch__layer { inset-inline-start: 20px; }
+.md-switch__input:checked + .md-switch__visual .md-switch__thumb { background: var(--md-sys-color-on-primary); color: var(--md-sys-color-on-primary-container); }
+@media (hover: hover) and (pointer: fine) {
+  .md-switch__input:hover:not(:disabled) + .md-switch__visual .md-switch__layer::before { opacity: var(--md-sys-state-hover-state-layer-opacity); }
+}
+.md-switch__input:focus-visible + .md-switch__visual { outline: 2px solid var(--md-sys-color-secondary); outline-offset: 2px; border-radius: var(--md-sys-shape-corner-full); }
+.md-switch__input:focus-visible:not(:disabled) + .md-switch__visual .md-switch__layer::before { opacity: var(--md-sys-state-focus-state-layer-opacity); }
+.md-switch__input:active:not(:disabled) + .md-switch__visual { --switch-thumb-size: 28px; }
+.md-switch__input:active:not(:disabled) + .md-switch__visual .md-switch__layer::before { opacity: var(--md-sys-state-pressed-state-layer-opacity); }
+.md-switch__input:disabled { cursor: default; }
+.md-switch__input:disabled + .md-switch__visual .md-switch__track { background: color-mix(in srgb, var(--md-sys-color-surface-container-highest) 12%, var(--md-sys-color-surface)); border-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--md-sys-color-surface)); }
+.md-switch__input:disabled + .md-switch__visual .md-switch__thumb { background: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, var(--md-sys-color-surface)); color: color-mix(in srgb, var(--md-sys-color-surface-container-highest) 38%, var(--md-sys-color-surface)); }
+.md-switch__input:disabled:checked + .md-switch__visual .md-switch__track { background: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--md-sys-color-surface)); border-color: transparent; }
+.md-switch__input:disabled:checked + .md-switch__visual .md-switch__thumb { background: var(--md-sys-color-surface); color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, var(--md-sys-color-surface)); }
+@media (forced-colors: active) {
+  .md-switch__track, .md-switch__input:checked + .md-switch__visual .md-switch__track { background: Canvas; border-color: CanvasText; }
+  .md-switch__thumb, .md-switch__input:checked + .md-switch__visual .md-switch__thumb { background: CanvasText; color: Canvas; }
+  .md-switch__input:disabled + .md-switch__visual .md-switch__track,
+  .md-switch__input:disabled:checked + .md-switch__visual .md-switch__track { background: Canvas; border-color: GrayText; }
+  .md-switch__input:disabled + .md-switch__visual .md-switch__thumb,
+  .md-switch__input:disabled:checked + .md-switch__visual .md-switch__thumb { background: GrayText; color: Canvas; }
+  .md-switch__layer::before { display: none; }
+  .md-switch__input:focus-visible + .md-switch__visual { outline-color: Highlight; }
+}

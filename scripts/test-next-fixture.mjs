@@ -108,6 +108,8 @@ async function runBrowserSmoke() {
     const response = await waitForServer(server);
     const markup = await response.text();
     assert(markup.includes('Server button'), 'The production server did not render the Server Component page.');
+    assert(markup.includes('Server radio'), 'The production server did not render Radio.');
+    assert(markup.includes('Switch notifications'), 'The production server did not prerender Switch.');
 
     const browser = await chromium.launch({ headless: true });
     const page = await browser.newPage();
@@ -118,6 +120,33 @@ async function runBrowserSmoke() {
     page.on('pageerror', (error) => browserErrors.push(error.message));
 
     await page.goto(serverUrl, { waitUntil: 'networkidle' });
+
+    const switchControl = page.getByRole('switch', { name: 'Switch notifications' });
+    const switchBounds = await switchControl.boundingBox();
+    assert(switchBounds && switchBounds.width === 60 && switchBounds.height === 40, 'Switch target is not 60×40.');
+    await page.mouse.move(switchBounds.x + switchBounds.width / 2, switchBounds.y + switchBounds.height / 2);
+    await page.mouse.down();
+    const pressedWidth = await page.locator('.md-switch__thumb').first().evaluate((thumb) => thumb.getBoundingClientRect().width);
+    assert(pressedWidth === 28, `Pressed switch thumb should be 28px, got ${pressedWidth}.`);
+    await page.mouse.up();
+    assert(await switchControl.isChecked(), 'Switch did not hydrate controlled selection.');
+    await switchControl.focus();
+    await page.keyboard.press('Space');
+    assert(!(await switchControl.isChecked()), 'Switch did not respond to native Space.');
+
+    await page.getByText('Shipping', { exact: true }).click();
+    assert(await page.getByRole('radio', { name: 'Shipping' }).isChecked(), 'Radio did not hydrate controlled selection.');
+    assert(await page.getByRole('form', { name: 'Delivery form' }).evaluate((form) => new FormData(form).get('delivery')) === 'shipping', 'Radio form data did not reflect selection.');
+    const shipping = page.getByRole('radio', { name: 'Shipping' });
+    await shipping.focus();
+    await page.keyboard.press('ArrowLeft');
+    assert(await page.getByRole('radio', { name: 'Pickup' }).isChecked(), 'Native radio arrow navigation failed.');
+    await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+    const selectedDot = page.locator('.md-radio__input:checked + .md-radio__visual .md-radio__dot').first();
+    assert(await selectedDot.evaluate((dot) => getComputedStyle(dot).display) !== 'none', 'Selected radio dot disappeared in forced colors.');
+    const switchTrack = page.locator('.md-switch__track').first();
+    assert(await switchTrack.evaluate((track) => getComputedStyle(track).borderTopStyle) === 'solid', 'Switch boundary disappeared in forced colors.');
+    await page.emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' });
 
     const toggle = page.getByRole('button', { name: 'Toggle favorite' });
     await toggle.click();

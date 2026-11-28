@@ -40,6 +40,8 @@ Use the root export or narrow ESM subpaths:
 
 - `components/button`: `Button`
 - `components/icon-button`: `IconButton`, controlled `ToggleIconButton`
+- `components/radio`: controlled native `Radio`
+- `components/switch`: controlled checkbox-backed `Switch`
 - `components/fab`: `Fab`, `ExtendedFab`
 - `components/card`: `Card`, `CardAction`, `CardLink`
 - `components/chip`: Assist, Suggestion, Filter, and Input chips
@@ -63,7 +65,7 @@ Next.js. Importing this package never adds `'use client'`.
 The permanent App Router integration fixture at `fixtures/next-app` installs
 the tarball created by `bun pm pack`; it does not import library source. Its
 Server Component imports ordinary primitives, while its explicit Client
-Component owns ToggleIconButton, FilterChip, segmented-button, and InputChip
+Component owns Radio, Switch, ToggleIconButton, FilterChip, segmented-button, and InputChip
 state. Run `bun run test:next-fixture` after `bun run build` to production-build
 and browser-smoke that consumer.
 
@@ -71,6 +73,16 @@ Use visible labels for text controls. Icon-only `IconButton`, toggle, and
 icon-only FAB usages require `aria-label` or `aria-labelledby`; `title` is not
 an accessible-name substitute. The package does not add default focus, hover,
 or responsive behavior outside each component contract.
+
+`Radio` uses a real 40px input target and supports wrapping or `htmlFor` labels.
+The consumer controls all same-name members and must update React state on form
+reset; a native reset alone does not update controlled state. A label or parent
+layout can provide a larger non-overlapping touch target. `className` and
+`style` are forwarded to the input, not its visual wrapper.
+
+`Switch` likewise uses native labels and form behavior; its 60×40px target
+reserves space for its thumb-centered feedback. A label can enlarge the touch
+target, and the consumer owns controlled state and form resets.
 
 ## Development
 

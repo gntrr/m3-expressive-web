@@ -82,6 +82,8 @@ const imports = [
   'm3-expressive-web/foundation/adaptive-layout',
   'm3-expressive-web/components/button',
   'm3-expressive-web/components/icon-button',
+  'm3-expressive-web/components/radio',
+  'm3-expressive-web/components/switch',
   'm3-expressive-web/components/fab',
   'm3-expressive-web/components/card',
   'm3-expressive-web/components/chip',
