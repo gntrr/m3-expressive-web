@@ -110,6 +110,7 @@ async function runBrowserSmoke() {
     assert(markup.includes('Server button'), 'The production server did not render the Server Component page.');
     assert(markup.includes('Server radio'), 'The production server did not render Radio.');
     assert(markup.includes('Switch notifications'), 'The production server did not prerender Switch.');
+    assert(markup.includes('Checkbox consent'), 'The production server did not prerender Checkbox.');
 
     const browser = await chromium.launch({ headless: true });
     const page = await browser.newPage();
@@ -120,6 +121,18 @@ async function runBrowserSmoke() {
     page.on('pageerror', (error) => browserErrors.push(error.message));
 
     await page.goto(serverUrl, { waitUntil: 'networkidle' });
+
+    const checkbox = page.getByRole('checkbox', { name: 'Checkbox consent' });
+    const consentForm = page.getByRole('form', { name: 'Consent form' });
+    assert(!(await consentForm.evaluate((form) => form.checkValidity())), 'Unchecked required Checkbox should be invalid.');
+    const checkboxBounds = await checkbox.boundingBox();
+    assert(checkboxBounds && checkboxBounds.width === 40 && checkboxBounds.height === 40, 'Checkbox target is not 40×40.');
+    await checkbox.click();
+    assert(await checkbox.isChecked(), 'Checkbox did not hydrate controlled selection.');
+    assert(await consentForm.evaluate((form) => new FormData(form).get('consent')) === 'on', 'Checkbox native form value is incorrect.');
+    await checkbox.focus();
+    await page.keyboard.press('Space');
+    assert(!(await checkbox.isChecked()), 'Checkbox did not respond to native Space.');
 
     const switchControl = page.getByRole('switch', { name: 'Switch notifications' });
     const switchBounds = await switchControl.boundingBox();
@@ -142,6 +155,15 @@ async function runBrowserSmoke() {
     await page.keyboard.press('ArrowLeft');
     assert(await page.getByRole('radio', { name: 'Pickup' }).isChecked(), 'Native radio arrow navigation failed.');
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+    await checkbox.click();
+    const mark = page.locator('.md-checkbox__mark').first();
+    assert(await mark.evaluate((element) => getComputedStyle(element).display) !== 'none', 'Checked mark disappeared in forced colors.');
+    const markContrast = await mark.evaluate((element) => {
+      const box = element.parentElement;
+      const path = element.querySelector('path');
+      return box && path && getComputedStyle(box).backgroundColor !== getComputedStyle(path).stroke;
+    });
+    assert(markContrast, 'Checked mark and container are indistinguishable in forced colors.');
     const selectedDot = page.locator('.md-radio__input:checked + .md-radio__visual .md-radio__dot').first();
     assert(await selectedDot.evaluate((dot) => getComputedStyle(dot).display) !== 'none', 'Selected radio dot disappeared in forced colors.');
     const switchTrack = page.locator('.md-switch__track').first();

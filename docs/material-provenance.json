@@ -90,6 +90,12 @@
       "status": "stable-with-provisional-focus-and-input-chip-web-translation"
     },
     {
+      "id": "checkbox",
+      "record": "src/components/selection-controls/SPEC.md",
+      "androidxRevision": "90b86d803a0ab75e5c4c320fd855a5d4f1bc6b04",
+      "status": "binary-with-provisional-flag-on-geometry-focus-and-state-layer"
+    },
+    {
       "id": "radio",
       "record": "src/components/selection-controls/SPEC.md",
       "androidxRevision": "90b86d803a0ab75e5c4c320fd855a5d4f1bc6b04",

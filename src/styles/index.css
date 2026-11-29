@@ -3,6 +3,7 @@
 @import '../components/card/card.css';
 @import '../components/card/card-action.css';
 @import '../components/card/card-link.css';
+@import '../components/checkbox/checkbox.css';
 @import '../components/chip/assist-chip.css';
 @import '../components/chip/filter-chip.css';
 @import '../components/chip/input-chip.css';

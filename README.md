@@ -44,6 +44,7 @@ Use the root export or narrow ESM subpaths:
 - `components/switch`: controlled checkbox-backed `Switch`
 - `components/fab`: `Fab`, `ExtendedFab`
 - `components/card`: `Card`, `CardAction`, `CardLink`
+- `components/checkbox`: controlled binary `Checkbox` (mixed state deferred)
 - `components/chip`: Assist, Suggestion, Filter, and Input chips
 - `components/segmented-button`: native single-select radio and multi-select
   checkbox groups
@@ -65,7 +66,7 @@ Next.js. Importing this package never adds `'use client'`.
 The permanent App Router integration fixture at `fixtures/next-app` installs
 the tarball created by `bun pm pack`; it does not import library source. Its
 Server Component imports ordinary primitives, while its explicit Client
-Component owns Radio, Switch, ToggleIconButton, FilterChip, segmented-button, and InputChip
+Component owns Checkbox, Radio, Switch, ToggleIconButton, FilterChip, segmented-button, and InputChip
 state. Run `bun run test:next-fixture` after `bun run build` to production-build
 and browser-smoke that consumer.
 
@@ -83,6 +84,10 @@ layout can provide a larger non-overlapping touch target. `className` and
 `Switch` likewise uses native labels and form behavior; its 60×40px target
 reserves space for its thumb-centered feedback. A label can enlarge the touch
 target, and the consumer owns controlled state and form resets.
+
+`Checkbox` is binary only. Its 40×40px native target supports labels and form
+participation; consumers own controlled state and resets. Mixed/indeterminate
+state is not supported. `className` and `style` apply to the native input.
 
 ## Development
 

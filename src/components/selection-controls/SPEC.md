@@ -1,5 +1,39 @@
 # Selection Controls Specification
 
+### Binary Checkbox implementation reconciliation
+
+Revision `90b86d803a0ab75e5c4c320fd855a5d4f1bc6b04`, token version 41.1.19,
+has a default-off `isCheckboxStylingFixEnabled` flag. Its enabled path uses the
+18dp container and a check path at normalized coordinates (0.25, 0.5),
+(0.4, 0.65), (0.75, 0.3), with 2dp square-cap stroke. The SVG translates that
+path to 18 CSS pixels; choosing this flag-on geometry over the legacy 20dp
+renderer is provisional. The private 2px corner is component geometry, not a
+system shape token. Default colors resolve by enabled/checked rather than the
+generated transient outline roles; this source discrepancy is provisional.
+
+The legacy ripple inherits content color; the flag-on renderer supplies its
+indicator color (primary checked, transparent unchecked). Since neither is a
+complete web state-layer contract, this implementation uses onSurface for both
+as a provisional web decision and uses the State foundation opacities. Disabled
+outline/container uses onSurface at 0.38 composited over the actual background;
+the disabled mark is surface. No whole-control opacity is applied. Motion source
+uses DefaultSpatial for check geometry and FastEffects/DefaultEffects for box
+out/in; the web renderer switches immediately without animation.
+
+The 18px box is centered in a real 40×40px native target/state-layer layout.
+It does not guarantee Material's 48dp touch target; an associated label or
+parent can supply non-overlapping extra area. The external 2px secondary focus
+ring is provisional. For seed #6750A4, tonalSpot, standard contrast, secondary
+against surface is 6.05:1 light / 11.30:1 dark; against primary 1.00:1 /
+1.01:1, onPrimary 6.06:1 / 6.09:1, and onSurfaceVariant 1.00:1 / 1.34:1.
+It is separated from the indicator; arbitrary consumer backgrounds require
+review. Forced colors use Highlight, HighlightText, CanvasText and GrayText.
+
+Checkbox v1 is binary: it exposes no indeterminate or mixed state. `className`
+and `style` apply to the native input. The consumer owns state and form reset;
+Next.js interactive use needs a consumer Client Component boundary, which can
+be prerendered. Native indeterminate remains a separate implementation gate.
+
 ### Switch implementation reconciliation
 
 At pinned revision `90b86d803a0ab75e5c4c320fd855a5d4f1bc6b04`, generated
@@ -67,7 +101,7 @@ within a consumer Client Component boundary, which Next.js can prerender.
 ## Status and source hierarchy
 
 This record specifies three web-native primitives: `Checkbox`, `Radio`, and
-`Switch`. Radio and Switch are implemented; Checkbox remains a future contract.
+`Switch`. Radio, Switch, and binary Checkbox are implemented; mixed Checkbox is deferred.
 It does not authorize a generic SelectionControl, RadioGroup, bundled icons,
 animation, drag behavior, or a provider.
 
@@ -103,7 +137,7 @@ semantics, ripple, density, and animation implementations are not web APIs.
 
 | Primitive | Native input | Persistent state | Group / form behavior | Classification |
 | --- | --- | --- | --- | --- |
-| Checkbox | `type="checkbox"` | checked plus independent indeterminate | checked named inputs submit `value`; unchecked inputs do not | canonical web |
+| Checkbox | `type="checkbox"` | binary checked; indeterminate deferred | checked named inputs submit `value`; unchecked inputs do not | canonical web |
 | Radio | `type="radio"` | checked | same form owner, tree, nonempty `name` group; one value | canonical web |
 | Switch | `type="checkbox" role="switch"` | checked, binary only | native checkbox form and validation behavior | translated / web-decision |
 
@@ -138,7 +172,6 @@ type NativeInputProps = Omit<ComponentPropsWithoutRef<'input'>,
 
 type CheckboxProps = NativeInputProps & {
   checked: boolean;
-  indeterminate?: boolean;
   onCheckedChange: (checked: boolean, event: ChangeEvent<HTMLInputElement>) => void;
   ref?: Ref<HTMLInputElement>;
 };

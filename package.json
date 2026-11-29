@@ -35,6 +35,10 @@
       "types": "./dist/components/card/index.d.ts",
       "import": "./dist/components/card/index.js"
     },
+    "./components/checkbox": {
+      "types": "./dist/components/checkbox/index.d.ts",
+      "import": "./dist/components/checkbox/index.js"
+    },
     "./components/chip": {
       "types": "./dist/components/chip/index.d.ts",
       "import": "./dist/components/chip/index.js"

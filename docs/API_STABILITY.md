@@ -25,6 +25,7 @@ incomplete for the web. It is usable, but may change after source review.
 - Adaptive-layout CSS policy is a web translation, not a component mandate.
 - Radio's focus ring and state-layer color are provisional web translations.
 - Switch's focus ring, state-layer color and outdated selected icon token are provisional.
+- Checkbox's flag-on check geometry, state-layer color and focus ring are provisional.
 
 ## Experimental and intentionally absent
 
@@ -32,6 +33,7 @@ No public animation runtime, ThemeProvider, ripple runtime, generic
 polymorphic `as` API, or component-level responsive resizing is supported.
 Non-rectangular shape rendering and morphing remain framework-neutral
 foundation data, not a rendering promise.
+Checkbox indeterminate/mixed state is deferred and is not part of the binary API.
 
 ## Change policy
 

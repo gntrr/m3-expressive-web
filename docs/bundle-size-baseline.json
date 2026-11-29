@@ -46,6 +46,11 @@
       "baselineBytes": 1345,
       "budgetBytes": 2048
     },
+    "checkbox": {
+      "files": ["dist/components/checkbox/Checkbox.js", "dist/components/checkbox/index.js"],
+      "baselineBytes": 1234,
+      "budgetBytes": 2048
+    },
     "color-generator": {
       "files": ["dist/foundation/color/generator.js"],
       "baselineBytes": 199754,

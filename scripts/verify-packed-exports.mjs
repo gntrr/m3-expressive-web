@@ -86,6 +86,7 @@ const imports = [
   'm3-expressive-web/components/switch',
   'm3-expressive-web/components/fab',
   'm3-expressive-web/components/card',
+  'm3-expressive-web/components/checkbox',
   'm3-expressive-web/components/chip',
   'm3-expressive-web/components/segmented-button',
 ];

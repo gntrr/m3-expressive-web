@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 
 import { FilterChip, InputChip } from 'm3-expressive-web/components/chip';
+import { Checkbox } from 'm3-expressive-web/components/checkbox';
 import { ToggleIconButton } from 'm3-expressive-web/components/icon-button';
 import { Radio } from 'm3-expressive-web/components/radio';
 import { Switch } from 'm3-expressive-web/components/switch';
@@ -51,9 +52,11 @@ export function ClientExamples() {
   const [showMina, setShowMina] = useState(true);
   const [delivery, setDelivery] = useState('pickup');
   const [notifications, setNotifications] = useState(false);
+  const [consent, setConsent] = useState(false);
 
   return (
     <section aria-label="Client component integration checks">
+      <form aria-label="Consent form"><label><Checkbox checked={consent} name="consent" required onCheckedChange={setConsent} />Checkbox consent</label></form>
       <label><Switch name="notifications" checked={notifications} onCheckedChange={setNotifications} />Switch notifications</label>
       <Radio aria-label="Server radio" checked={false} name="server-radio" value="server" onCheckedChange={() => {}} />
       <form aria-label="Delivery form"><fieldset><legend>Delivery</legend>
