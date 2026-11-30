@@ -1,5 +1,19 @@
 # Selection Controls Specification
 
+## Closeout decision
+
+Radio, Switch, and binary Checkbox are implemented. IndeterminateCheckbox is
+deferred; no production mixed-state implementation is authorized. Preserve the
+[first spike](../../../docs/INDETERMINATE_CHECKBOX_SPIKE.md),
+[phase 2 report](../../../docs/INDETERMINATE_CHECKBOX_SPIKE_PHASE_2.md), and
+experimental reproduction. The phase 2 cancellation mismatch was reproduced in
+Chromium 151 / React 19.2.8 for raw native React inputs, Checkbox, Radio, Switch,
+and both segmented-button groups; it is not a cross-browser conclusion.
+Reject changes by retaining controlled props; do not accept an update while
+canceling its native activation. Consumers own controlled reset updates. These
+are not a complete cancellation solution. Synchronization, Firefox/WebKit,
+NVDA/VoiceOver, client-subpath packaging, hydration, and lifecycle remain gates.
+
 ### Binary Checkbox implementation reconciliation
 
 Revision `90b86d803a0ab75e5c4c320fd855a5d4f1bc6b04`, token version 41.1.19,

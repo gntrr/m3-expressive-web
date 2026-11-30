@@ -89,6 +89,17 @@ target, and the consumer owns controlled state and form resets.
 participation; consumers own controlled state and resets. Mixed/indeterminate
 state is not supported. `className` and `style` apply to the native input.
 
+Selection Controls closeout: Radio, Switch, and binary Checkbox are implemented;
+an IndeterminateCheckbox remains deferred and no production mixed-state API is
+authorized. The [phase 2 spike](docs/INDETERMINATE_CHECKBOX_SPIKE_PHASE_2.md)
+reproduced a controlled-input mismatch on Chromium 151 / React 19.2.8 when a
+consumer accepts an update but cancels the corresponding native click. It also
+affects raw React inputs and both segmented-button groups in that experiment;
+other browsers were not verified. Reject a change by retaining controlled props,
+and do not accept an update while canceling that activation. Controlled form
+resets require consumer state updates. This guidance is not a universal fix for
+all cancellation cases.
+
 ## Development
 
 ```sh

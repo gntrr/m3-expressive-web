@@ -34,6 +34,11 @@ polymorphic `as` API, or component-level responsive resizing is supported.
 Non-rectangular shape rendering and morphing remain framework-neutral
 foundation data, not a rendering promise.
 Checkbox indeterminate/mixed state is deferred and is not part of the binary API.
+No production mixed-state implementation is authorized. Binary Checkbox, Radio,
+and Switch are implemented. See the [phase 2 spike](INDETERMINATE_CHECKBOX_SPIKE_PHASE_2.md)
+for the Chromium 151 / React 19.2.8 controlled-input cancellation limitation,
+consumer guidance, and remaining cross-browser, assistive-technology,
+client-subpath packaging, hydration, and lifecycle gates.
 
 ## Change policy
 

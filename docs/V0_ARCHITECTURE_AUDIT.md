@@ -70,6 +70,23 @@ forced-colors needs a separately supported environment.
 
 ## Accessibility and API findings
 
+### Selection Controls closeout (2026-11-30)
+
+Radio, Switch, and binary Checkbox are implemented; IndeterminateCheckbox is
+deferred, and no production mixed-state implementation is authorized. The
+[original spike](INDETERMINATE_CHECKBOX_SPIKE.md), [phase 2 results](INDETERMINATE_CHECKBOX_SPIKE_PHASE_2.md),
+and `experiments/indeterminate-checkbox/` are retained as evidence. On tested
+Chromium 151 and React 19.2.8, canceling native click activation while accepting
+a controlled update can leave DOM properties inconsistent with committed props:
+the reproduction covers raw React inputs, Checkbox, Radio, Switch, and both
+segmented-button groups. This is not established for untested browsers.
+
+Consumers should reject changes by retaining props, avoid accepting an update
+while canceling its activation, and update controlled state on form reset; this
+does not solve every cancellation case. Remaining work includes cancellation-safe
+synchronization research, Firefox/WebKit and manual NVDA/VoiceOver testing,
+experimental client-subpath packaging, and further hydration/lifecycle tests.
+
 Storybook's a11y addon is enabled and browser stories currently provide the
 automation surface. Component specs require native buttons, links, radios, or
 checkboxes as appropriate; icon-only controls require an accessible name;
