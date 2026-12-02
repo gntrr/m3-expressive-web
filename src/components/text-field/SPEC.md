@@ -179,6 +179,12 @@ measurement is necessary before adding it. Until proven, notch is provisional.
 
 ## Geometry and typography
 
+The [Filled layout correction spike](../../../docs/TEXT_FIELD_FILLED_LAYOUT_CORRECTION.md)
+demonstrates an intrinsic label/input-row candidate for wrapped labels in
+Chromium and Firefox. Its expansion and empty-to-focused layout shift are
+web decisions, not canonical Android geometry; its documented browser,
+accessibility, focus and autofill gates remain open. Outlined is unchanged.
+
 Values below are canonical Android data, translated one dp to one CSS reference
 pixel, not hardware pixels. Browser zoom and text scaling must remain effective.
 

@@ -1,0 +1,40 @@
+/* Experimental intrinsic layout; phase 1/2 reproduction remains unchanged. */
+.field.filled { font-size: 1rem; line-height: 1.5; }
+.field.filled #help { font-size: .75em; }
+.field.filled .control {
+  box-sizing: border-box;
+  padding: 4px 16px;
+  align-content: center;
+}
+.field.filled[data-layout="grid"] .control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.field.filled[data-layout="flex"] .control {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: center;
+}
+.field.filled .control input {
+  min-inline-size: 0;
+  min-block-size: 24px;
+  padding: 0;
+}
+.field.filled[data-layout="grid"] .control input { grid-row: 2; }
+.field.filled[data-layout="grid"] .control label { grid-row: 1; }
+.field.filled .control label,
+.field.filled .control input:focus + label,
+.field.filled .control input:not(:placeholder-shown) + label {
+  position: static;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+}
+.field.filled .control label { transform: translateY(.5em); }
+.field.filled .control input:focus + label,
+.field.filled .control input:not(:placeholder-shown) + label {
+  transform: none;
+  font-size: .75em;
+  line-height: 1.333333;
+}
